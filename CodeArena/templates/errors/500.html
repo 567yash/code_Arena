@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block title %}Something went wrong · CodeArena{% endblock %}{% block content %}<div class="error-page"><span>500</span><h1>That run hit a snag.</h1><p>Try again in a moment. Your account data remains protected.</p><a class="btn btn-primary" href="{{ url_for('pages.landing') }}">Back to CodeArena</a></div>{% endblock %}

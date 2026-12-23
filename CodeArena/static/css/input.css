@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --arena-bg: #080b16;
+    --arena-surface: #0d1222;
+    --arena-sidebar: #101528;
+    --arena-panel: #151c32;
+    --arena-elevated: #1c2541;
+    --arena-primary: #7c3aed;
+    --arena-primary-hover: #6d28d9;
+    --arena-blue: #38bdf8;
+    --arena-cyan: #22d3ee;
+    --arena-mint: #34d399;
+    --arena-warning: #fbbf24;
+    --arena-error: #fb7185;
+    --arena-text: #f8fafc;
+    --arena-secondary: #b8c4db;
+    --arena-muted: #98a6c2;
+    --arena-border: #2a3655;
+    --arena-radius-card: 20px;
+    --arena-radius-control: 12px;
+    --arena-shadow-card: 0 20px 54px rgb(1 5 16 / 34%);
+    --arena-font-body: 17px;
+    --arena-font-code: 17px;
+    --arena-space-page: clamp(24px, 3vw, 36px);
+    --arena-space-card: clamp(18px, 2vw, 30px);
+    --arena-space-section: clamp(58px, 8vw, 116px);
+  }
+
+  html {
+    min-height: 100%;
+    scroll-padding-top: 92px;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--arena-bg);
+    color: var(--arena-text);
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  }
+
+  ::selection {
+    background: rgb(124 58 237 / 55%);
+    color: #fff;
+  }
+}

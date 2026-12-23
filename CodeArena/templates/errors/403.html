@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block title %}Access denied · CodeArena{% endblock %}{% block content %}<div class="error-page"><span>403</span><h1>This challenge isn't unlocked.</h1><p>Work through the previous level or check your account access.</p><a class="btn btn-primary" href="{{ url_for('pages.learning') }}">Back to learning path</a></div>{% endblock %}

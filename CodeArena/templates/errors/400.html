@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block title %}Bad request · CodeArena{% endblock %}{% block content %}<div class="error-page"><span>400</span><h1>That request didn't parse.</h1><p>Check the information and try again.</p><a class="btn btn-primary" href="{{ url_for('pages.landing') }}">Return to CodeArena</a></div>{% endblock %}
