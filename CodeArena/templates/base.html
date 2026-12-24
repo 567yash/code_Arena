@@ -1,29 +1,30 @@
 <!doctype html>
-<html lang="en" data-theme="night">
+<html lang="en" data-theme="arcade-light">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <meta name="theme-color" content="#070b14">
+  <meta name="theme-color" content="#F6F8FC">
   <title>{% block title %}CodeArena — Learn. Code. Compete. Conquer.{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static',filename='css/tailwind.css') }}">
   <link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static',filename='css/arcade-light.css') }}">
   {% block head %}{% endblock %}
 </head>
 <body class="arena-body" data-user-id="{{ current_user.id if current_user.is_authenticated else '' }}">
   {% block body %}
   <header class="topbar">
-    <a class="brand" href="{{ url_for('pages.landing') }}" aria-label="CodeArena home"><span class="brand-mark">&lt;/&gt;</span><span>Code<span class="brand-light">Arena</span><small>LEARN · CODE · COMPETE</small></span></a>
-    <button class="icon-button mobile-menu" type="button" aria-label="Toggle navigation" data-sidebar-toggle>☰</button>
+    <a class="brand" href="{{ url_for('pages.landing') }}" aria-label="CodeArena home"><span class="brand-mark"><svg class="ph-duotone ph-code" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><use href="{{ url_for('static',filename='images/arcade-icons.svg') }}#code"></use></svg></span><span>Code<span class="brand-light">Arena</span><small>LEARN · CODE · COMPETE</small></span></a>
+    <button class="icon-button mobile-menu" type="button" aria-label="Toggle navigation" data-sidebar-toggle><svg class="icon icon-menu" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="{{ url_for('static',filename='images/arcade-icons.svg') }}#lucide-menu"></use></svg></button>
     <nav class="top-links" aria-label="Main navigation">
       {% if current_user.is_authenticated %}
         <a href="{{ url_for('pages.dashboard') }}">Overview</a><a href="{{ url_for('pages.learning') }}">Learning</a><a href="{{ url_for('battles.battle_lobby') }}">Battles</a>
         <a class="avatar-link" href="{{ url_for('pages.profile') }}"><span class="avatar-dot">{{ current_user.username[:1]|upper }}</span><span>{{ current_user.username }}</span></a>
-        <form action="{{ url_for('auth.logout') }}" method="post" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link-button">Sign out</button></form>
+        <form action="{{ url_for('auth.logout') }}" method="post" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link-button"><svg class="ph-duotone ph-sign-out" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><use href="{{ url_for('static',filename='images/arcade-icons.svg') }}#sign-out"></use></svg> Sign out</button></form>
       {% else %}
         <a href="{{ url_for('pages.landing') }}">Home</a><a href="{{ url_for('pages.landing') }}#about">About</a><a href="{{ url_for('pages.landing') }}#features">Features</a><a href="{{ url_for('pages.landing') }}#learning">Learning</a>
-        <a href="{{ url_for('auth.login') }}">Log in</a><a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">Create account <span>↗</span></a>
+        <a href="{{ url_for('auth.login') }}">Log in</a><a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">Create account <svg class="icon icon-arrow-up-right" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="{{ url_for('static',filename='images/arcade-icons.svg') }}#lucide-arrow-up-right"></use></svg></a>
       {% endif %}
     </nav>
   </header>
@@ -31,18 +32,18 @@
     {% if current_user.is_authenticated %}
     <aside class="sidebar" id="app-sidebar">
       <div class="sidebar-label">YOUR SPACE</div>
-      <a class="side-link {% if request.endpoint=='pages.dashboard' %}active{% endif %}" href="{{ url_for('pages.dashboard') }}"><span>⌂</span> Dashboard</a>
-      <a class="side-link {% if request.endpoint=='pages.learning' %}active{% endif %}" href="{{ url_for('pages.learning') }}"><span>⌘</span> Self learning</a>
-      <a class="side-link {% if request.endpoint=='battles.battle_lobby' %}active{% endif %}" href="{{ url_for('battles.battle_lobby') }}"><span>⚔</span> Coding battles</a>
-      <a class="side-link {% if request.endpoint=='social.friends_page' %}active{% endif %}" href="{{ url_for('social.friends_page') }}"><span>◎</span> Friends</a>
-      <a class="side-link {% if request.endpoint=='pages.leaderboard' %}active{% endif %}" href="{{ url_for('pages.leaderboard') }}"><span>♜</span> Leaderboard</a>
-      <a class="side-link {% if request.endpoint=='pages.achievements' %}active{% endif %}" href="{{ url_for('pages.achievements') }}"><span>✧</span> Achievements</a>
+      <a class="side-link {% if request.endpoint=='pages.dashboard' %}active{% endif %}" href="{{ url_for('pages.dashboard') }}"><span class="side-icon icon-blue"><svg class="ph-duotone ph-squares-four" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><use href="{{ url_for('static',filename='images/arcade-icons.svg') }}#squares-four"></use></svg></span> Dashboard</a>
+      <a class="side-link {% if request.endpoint=='pages.learning' %}active{% endif %}" href="{{ url_for('pages.learning') }}"><span class="side-icon icon-green"><svg class="ph-duotone ph-books" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><use href="{{ url_for('static',filename='images/arcade-icons.svg') }}#books"></use></svg></span> Self learning</a>
+      <a class="side-link {% if request.endpoint=='battles.battle_lobby' %}active{% endif %}" href="{{ url_for('battles.battle_lobby') }}"><span class="side-icon icon-orange"><svg class="ph-duotone ph-sword" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><use href="{{ url_for('static',filename='images/arcade-icons.svg') }}#sword"></use></svg></span> Coding battles</a>
+      <a class="side-link {% if request.endpoint=='social.friends_page' %}active{% endif %}" href="{{ url_for('social.friends_page') }}"><span class="side-icon icon-sky"><svg class="ph-duotone ph-users-three" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><use href="{{ url_for('static',filename='images/arcade-icons.svg') }}#users-three"></use></svg></span> Friends</a>
+      <a class="side-link {% if request.endpoint=='pages.leaderboard' %}active{% endif %}" href="{{ url_for('pages.leaderboard') }}"><span class="side-icon icon-gold"><svg class="ph-duotone ph-ranking" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><use href="{{ url_for('static',filename='images/arcade-icons.svg') }}#ranking"></use></svg></span> Leaderboard</a>
+      <a class="side-link {% if request.endpoint=='pages.achievements' %}active{% endif %}" href="{{ url_for('pages.achievements') }}"><span class="side-icon icon-pink"><svg class="ph-duotone ph-medal" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><use href="{{ url_for('static',filename='images/arcade-icons.svg') }}#medal"></use></svg></span> Achievements</a>
       <div class="sidebar-label side-label-gap">ACCOUNT</div>
-      <a class="side-link {% if request.endpoint=='pages.history' %}active{% endif %}" href="{{ url_for('pages.history') }}"><span>◷</span> Submissions</a>
-      <a class="side-link {% if request.endpoint=='pages.profile' %}active{% endif %}" href="{{ url_for('pages.profile') }}"><span>◉</span> Profile</a>
-      <a class="side-link {% if request.endpoint=='pages.settings' %}active{% endif %}" href="{{ url_for('pages.settings') }}"><span>⚙</span> Settings</a>
-      {% if current_user.is_admin %}<div class="sidebar-label side-label-gap">ADMIN</div><a class="side-link" href="{{ url_for('admin.dashboard') }}"><span>▦</span> Operations</a>{% endif %}
-      <div class="sidebar-bottom"><div class="mini-avatar">{{ current_user.username[:1]|upper }}</div><div><b>{{ current_user.username }}</b><small>{{ 'Administrator' if current_user.is_admin else 'CodeArena player' }}</small></div><a class="profile-more" href="{{ url_for('pages.profile') }}" aria-label="Open profile">···</a></div>
+      <a class="side-link {% if request.endpoint=='pages.history' %}active{% endif %}" href="{{ url_for('pages.history') }}"><span class="side-icon icon-violet"><svg class="ph-duotone ph-clock-counter-clockwise" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><use href="{{ url_for('static',filename='images/arcade-icons.svg') }}#clock-counter-clockwise"></use></svg></span> Submissions</a>
+      <a class="side-link {% if request.endpoint=='pages.profile' %}active{% endif %}" href="{{ url_for('pages.profile') }}"><span class="side-icon icon-blue"><svg class="ph-duotone ph-user-circle" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><use href="{{ url_for('static',filename='images/arcade-icons.svg') }}#user-circle"></use></svg></span> Profile</a>
+      <a class="side-link {% if request.endpoint=='pages.settings' %}active{% endif %}" href="{{ url_for('pages.settings') }}"><span class="side-icon icon-slate"><svg class="ph-duotone ph-gear-six" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><use href="{{ url_for('static',filename='images/arcade-icons.svg') }}#gear-six"></use></svg></span> Settings</a>
+      {% if current_user.is_admin %}<div class="sidebar-label side-label-gap">ADMIN</div><a class="side-link" href="{{ url_for('admin.dashboard') }}"><span class="side-icon icon-indigo"><svg class="ph-duotone ph-shield-star" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><use href="{{ url_for('static',filename='images/arcade-icons.svg') }}#shield-star"></use></svg></span> Operations</a>{% endif %}
+      <div class="sidebar-bottom"><div class="mini-avatar">{{ current_user.username[:1]|upper }}</div><div><b>{{ current_user.username }}</b><small>{{ 'Administrator' if current_user.is_admin else 'CodeArena player' }}</small></div><a class="profile-more" href="{{ url_for('pages.profile') }}" aria-label="Open profile"><svg class="icon icon-ellipsis" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="{{ url_for('static',filename='images/arcade-icons.svg') }}#lucide-ellipsis"></use></svg></a></div>
     </aside>
     {% endif %}
     <main class="main-content" id="main-content">{% block content %}{% endblock %}</main>

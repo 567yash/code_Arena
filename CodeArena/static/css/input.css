@@ -4,26 +4,26 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
-    --arena-bg: #080b16;
-    --arena-surface: #0d1222;
-    --arena-sidebar: #101528;
-    --arena-panel: #151c32;
-    --arena-elevated: #1c2541;
-    --arena-primary: #7c3aed;
-    --arena-primary-hover: #6d28d9;
-    --arena-blue: #38bdf8;
-    --arena-cyan: #22d3ee;
-    --arena-mint: #34d399;
-    --arena-warning: #fbbf24;
-    --arena-error: #fb7185;
-    --arena-text: #f8fafc;
-    --arena-secondary: #b8c4db;
-    --arena-muted: #98a6c2;
-    --arena-border: #2a3655;
+    color-scheme: light;
+    --arena-bg: #F6F8FC;
+    --arena-surface: #FFFFFF;
+    --arena-sidebar: #FFFFFF;
+    --arena-panel: #FFFFFF;
+    --arena-elevated: #EFF4FF;
+    --arena-primary: #4361EE;
+    --arena-primary-hover: #3451DB;
+    --arena-blue: #4361EE;
+    --arena-cyan: #0284C7;
+    --arena-mint: #10B981;
+    --arena-warning: #D97706;
+    --arena-error: #DC2626;
+    --arena-text: #172033;
+    --arena-secondary: #475569;
+    --arena-muted: #64748B;
+    --arena-border: #E2E8F0;
     --arena-radius-card: 20px;
     --arena-radius-control: 12px;
-    --arena-shadow-card: 0 20px 54px rgb(1 5 16 / 34%);
+    --arena-shadow-card: 0 8px 30px rgb(30 41 59 / 7%);
     --arena-font-body: 17px;
     --arena-font-code: 17px;
     --arena-space-page: clamp(24px, 3vw, 36px);
