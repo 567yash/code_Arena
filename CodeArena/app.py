@@ -1,8 +1,8 @@
 """CodeArena application entry point."""
 import logging
 import os
-from flask import Flask, render_template
-from flask_login import LoginManager
+from flask import Flask, render_template, g
+from flask_login import LoginManager, current_user
 from flask_wtf.csrf import CSRFProtect
 from config import Config
 from routes.auth import User, auth_bp
@@ -11,6 +11,7 @@ from routes.coding import coding_bp
 from routes.social import social_bp
 from routes.battles import battles_bp
 from routes.admin import admin_bp
+from services.avatar_service import avatar_url, available_avatars, user_avatar
 try:
     from flask_socketio import SocketIO
     socketio = SocketIO()
@@ -38,6 +39,18 @@ def create_app(test_config=None):
         except Exception:
             app.logger.exception("Could not load the signed-in user")
             return None
+
+    @app.before_request
+    def _load_current_avatar():
+        g.current_avatar_name = None
+        g.current_avatar_url = None
+        if current_user.is_authenticated:
+            g.current_avatar_name = user_avatar(current_user.id)
+            g.current_avatar_url = avatar_url(g.current_avatar_name)
+
+    app.jinja_env.globals["avatar_url"] = avatar_url
+    app.jinja_env.globals["available_avatars"] = available_avatars
+    app.jinja_env.globals["current_avatar_name"] = lambda: getattr(g, "current_avatar_name", None)
 
     for bp in (auth_bp, pages_bp, coding_bp, social_bp, battles_bp, admin_bp):
         app.register_blueprint(bp)

@@ -2,6 +2,7 @@
 from flask import Blueprint, render_template, request, jsonify
 from flask_login import login_required, current_user
 from database import fetch_all, fetch_one, execute
+from services.avatar_service import users_avatars
 
 social_bp = Blueprint("social", __name__)
 
@@ -16,6 +17,9 @@ def friends_page():
     results = []
     if q:
         results = fetch_all("SELECT u.id,u.username,u.name AS full_name,s.total_xp FROM users u JOIN user_stats s ON s.user_id=u.id WHERE u.id<>%s AND (u.username LIKE %s OR u.name LIKE %s) ORDER BY u.username LIMIT 20", (current_user.id, f"%{q}%", f"%{q}%"))
+    avatar_map = users_avatars([row["id"] for row in users + incoming + outgoing + results])
+    for row in users + incoming + outgoing + results:
+        row["avatar"] = avatar_map.get(row["id"], "fox")
     return render_template("generic.html", title="Friends", eyebrow="YOUR NETWORK", page_type="friends", friends=users, incoming=incoming, outgoing=outgoing, results=results, query=q)
 
 

@@ -1,9 +1,10 @@
 """Public and signed-in product pages."""
-from flask import Blueprint, render_template, request, flash, current_app, session
+from flask import Blueprint, render_template, request, flash, current_app, session, jsonify
 from flask_login import login_required, current_user
 from werkzeug.security import check_password_hash
 from database import fetch_all, fetch_one, execute
 from datetime import timedelta
+from services.avatar_service import DEFAULT_AVATAR, avatar_url, available_avatars, save_user_avatar, user_avatar, users_avatars
 
 pages_bp = Blueprint("pages", __name__)
 
@@ -71,8 +72,10 @@ def leaderboard():
         sql = select + (" ORDER BY problems_solved DESC,s.total_xp DESC" if scope == "learning" else " ORDER BY s.total_xp DESC,problems_solved DESC") + " LIMIT 100"
         params = ()
     rows = fetch_all(sql, params)
+    avatars = users_avatars([row["id"] for row in rows])
     for i, row in enumerate(rows, 1):
         row["position"] = i
+        row["avatar"] = avatars.get(row["id"], "fox")
     return render_template("generic.html", title="Leaderboard", eyebrow="THE ARENA", rows=rows, scope=scope, page_type="leaderboard")
 
 
@@ -125,7 +128,20 @@ def profile():
                 except Exception:
                     message = "That username or email is already in use."
     row = fetch_one("SELECT u.name AS full_name,u.username,u.email,u.created_at,s.current_level,s.total_xp,s.player_rank AS rank_name,s.wins,s.wins AS battle_wins,s.losses,s.draws,(SELECT COUNT(*) FROM user_progress up WHERE up.user_id=u.id AND UPPER(up.status)='COMPLETED') AS problems_solved FROM users u JOIN user_stats s ON s.user_id=u.id WHERE u.id=%s", (current_user.id,))
+    if row:
+        row["avatar"] = user_avatar(current_user.id)
     return render_template("generic.html", title="Your profile", eyebrow="PLAYER CARD", page_type="profile", profile=row, message=message)
+
+
+@pages_bp.post("/profile/avatar")
+@login_required
+def profile_avatar():
+    data = request.get_json(silent=True) or {}
+    name = str(data.get("avatar", DEFAULT_AVATAR)).strip()
+    if name not in {avatar["id"] for avatar in available_avatars()}:
+        return jsonify({"ok": False, "error": "Unknown avatar."}), 400
+    save_user_avatar(current_user.id, name)
+    return jsonify({"ok": True, "avatar": name, "url": avatar_url(name)})
 
 
 @pages_bp.route("/settings", methods=["GET", "POST"])

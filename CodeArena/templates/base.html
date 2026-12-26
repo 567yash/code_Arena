@@ -20,7 +20,7 @@
     <nav class="top-links" aria-label="Main navigation">
       {% if current_user.is_authenticated %}
         <a href="{{ url_for('pages.dashboard') }}">Overview</a><a href="{{ url_for('pages.learning') }}">Learning</a><a href="{{ url_for('battles.battle_lobby') }}">Battles</a>
-        <a class="avatar-link" href="{{ url_for('pages.profile') }}"><span class="avatar-dot">{{ current_user.username[:1]|upper }}</span><span>{{ current_user.username }}</span></a>
+        <a class="avatar-link" href="{{ url_for('pages.profile') }}" data-avatar-picker><img class="avatar-frame" src="{{ avatar_url(current_avatar_name) }}" alt="{{ current_user.username }} avatar" width="19" height="19" data-owner="me" data-avatar="{{ current_avatar_name }}" loading="lazy" decoding="async"><span>{{ current_user.username }}</span></a>
         <form action="{{ url_for('auth.logout') }}" method="post" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link-button"><svg class="ph-duotone ph-sign-out" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><use href="{{ url_for('static',filename='images/arcade-icons.svg') }}#sign-out"></use></svg> Sign out</button></form>
       {% else %}
         <a href="{{ url_for('pages.landing') }}">Home</a><a href="{{ url_for('pages.landing') }}#about">About</a><a href="{{ url_for('pages.landing') }}#features">Features</a><a href="{{ url_for('pages.landing') }}#learning">Learning</a>
@@ -43,13 +43,35 @@
       <a class="side-link {% if request.endpoint=='pages.profile' %}active{% endif %}" href="{{ url_for('pages.profile') }}"><span class="side-icon icon-blue"><svg class="ph-duotone ph-user-circle" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><use href="{{ url_for('static',filename='images/arcade-icons.svg') }}#user-circle"></use></svg></span> Profile</a>
       <a class="side-link {% if request.endpoint=='pages.settings' %}active{% endif %}" href="{{ url_for('pages.settings') }}"><span class="side-icon icon-slate"><svg class="ph-duotone ph-gear-six" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><use href="{{ url_for('static',filename='images/arcade-icons.svg') }}#gear-six"></use></svg></span> Settings</a>
       {% if current_user.is_admin %}<div class="sidebar-label side-label-gap">ADMIN</div><a class="side-link" href="{{ url_for('admin.dashboard') }}"><span class="side-icon icon-indigo"><svg class="ph-duotone ph-shield-star" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><use href="{{ url_for('static',filename='images/arcade-icons.svg') }}#shield-star"></use></svg></span> Operations</a>{% endif %}
-      <div class="sidebar-bottom"><div class="mini-avatar">{{ current_user.username[:1]|upper }}</div><div><b>{{ current_user.username }}</b><small>{{ 'Administrator' if current_user.is_admin else 'CodeArena player' }}</small></div><a class="profile-more" href="{{ url_for('pages.profile') }}" aria-label="Open profile"><svg class="icon icon-ellipsis" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="{{ url_for('static',filename='images/arcade-icons.svg') }}#lucide-ellipsis"></use></svg></a></div>
+      <div class="sidebar-bottom"><img class="avatar-frame" src="{{ avatar_url(current_avatar_name) }}" alt="{{ current_user.username }} avatar" width="19" height="19" data-owner="me" data-avatar="{{ current_avatar_name }}" data-avatar-picker loading="lazy" decoding="async"><div><b>{{ current_user.username }}</b><small>{{ 'Administrator' if current_user.is_admin else 'CodeArena player' }}</small></div><a class="profile-more" href="{{ url_for('pages.profile') }}" aria-label="Open profile"><svg class="icon icon-ellipsis" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="{{ url_for('static',filename='images/arcade-icons.svg') }}#lucide-ellipsis"></use></svg></a></div>
     </aside>
     {% endif %}
     <main class="main-content" id="main-content">{% block content %}{% endblock %}</main>
   </div>
   {% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="toast-stack" aria-live="polite">{% for category,message in messages %}<div class="toast-card {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+  <div id="codearena-avatar-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="codearena-avatar-title" aria-hidden="true">
+    <div class="avatar-backdrop" data-avatar-close></div>
+    <div class="avatar-panel" tabindex="-1">
+      <button class="avatar-close" data-avatar-close aria-label="Close avatar picker"><svg class="avatar-close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+      <h3 id="codearena-avatar-title">Choose your avatar</h3>
+      <p>Pick your CodeArena gaming identity.</p>
+      <div class="avatar-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4" role="radiogroup" aria-label="Default avatars">
+        {% for avatar in available_avatars() %}
+        <button type="button" class="avatar-option {% if loop.index0 == 0 %}avatar-selected{% endif %}" data-avatar-option data-avatar="{{ avatar.id }}" aria-checked="{% if loop.index0 == 0 %}true{% else %}false{% endif %}" tabindex="0">
+          <span class="avatar-badge">{{ avatar.label }}</span>
+          <img class="avatar-preview" src="{{ avatar_url(avatar.id) }}" alt="{{ avatar.label }}" width="48" height="48" loading="lazy" decoding="async">
+          <svg class="avatar-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l4-5 1.41 1.41L9 19.83 3 15.17 4.41 13.59 9 18.17 18.59 8.66 20 10.25 15 15.25z" fill="currentColor"/></svg>
+        </button>
+        {% endfor %}
+      </div>
+      <div class="avatar-footer">
+        <button class="btn btn-ghost" data-avatar-cancel>Cancel</button>
+        <button class="btn btn-primary" data-avatar-save disabled>Save avatar</button>
+      </div>
+    </div>
+  </div>
   <script src="{{ url_for('static',filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static',filename='js/avatar.js') }}"></script>
   {% block scripts %}{% endblock %}
   {% endblock %}
 </body>
