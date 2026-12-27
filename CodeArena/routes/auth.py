@@ -39,19 +39,58 @@ def register():
         errors = validate_registration(data["full_name"], data["username"], data["email"], password, confirm)
         if errors:
             return render_template("auth.html", mode="register", values=data, errors=errors), 400
+
+        # OTP Flow
+        from utils.otp_utils import generate_otp, create_pending_registration
+        from utils.email_utils import send_otp_email
+        import json
+
+        otp = generate_otp()
+        reg_data = {
+            "name": data["full_name"],
+            "username": data["username"],
+            "email": data["email"],
+            "password": password
+        }
+        create_pending_registration(data["email"], reg_data, otp)
         try:
-            register_user(data["full_name"], data["username"], data["email"], password)
-            flash("Your CodeArena account is ready. Sign in to begin.", "success")
-            return redirect(url_for("auth.login"))
-        except ValueError as exc:
-            return render_template("auth.html", mode="register", values=data, errors={"form": str(exc)}), 409
-        except Exception as exc:
-            current_app.logger.exception(
-                "Registration failed (exception_type=%s, mysql_errno=%s, sqlstate=%s)",
-                type(exc).__name__, getattr(exc, "errno", None), getattr(exc, "sqlstate", None),
-            )
-            return render_template("auth.html", mode="register", values=data, errors={"form": "Registration is temporarily unavailable. Check database setup and try again."}), 503
+
+
+
+
+
+
+
+
+
+
+
+            send_otp_email(data["email"], otp)
+            return render_template("auth.html", mode="register", values=data, errors={}, otp_required=True)
+        except Exception as e:
+            return render_template("auth.html", mode="register", values=data, errors={"form": "Failed to send email."}), 500
     return render_template("auth.html", mode="register", values={}, errors={})
+
+
+
+@auth_bp.route("/verify-otp", methods=["POST"])
+def verify_otp():
+    email = request.json.get("email")
+    otp = request.json.get("otp")
+    from utils.otp_utils import verify_otp_logic
+    from services.auth_service import register_user
+    import json
+
+    success, result = verify_otp_logic(email, otp)
+    if not success:
+        return {"status": "error", "message": result}, 400
+
+    data = json.loads(result)
+    try:
+        register_user(data["name"], data["username"], data["email"], data["password"])
+        return {"status": "success", "message": "Email verified! Account created."}
+    except Exception as e:
+        return {"status": "error", "message": str(e)}, 500
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])
@@ -83,4 +122,3 @@ def logout():
     logout_user()
     flash("You have been signed out.", "info")
     return redirect(url_for("pages.landing"))
-
