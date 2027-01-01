@@ -28,9 +28,9 @@ module.exports = {
         mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       fontSize: {
-        'arena-body': ['17px', { lineHeight: '1.65' }],
-        'arena-label': ['14px', { lineHeight: '1.45' }],
-        'arena-code': ['17px', { lineHeight: '1.65' }],
+        'arena-body': ['18px', { lineHeight: '1.7' }],
+        'arena-label': ['15px', { lineHeight: '1.5' }],
+        'arena-code': ['18px', { lineHeight: '1.7' }],
       },
       spacing: {
         'arena-page': 'clamp(24px, 3vw, 36px)',

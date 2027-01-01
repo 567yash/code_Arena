@@ -798,6 +798,93 @@ kbd { border-color: #cbd5e1; color: #334155; background: #f8fafc; }
   .metric-label span { width: 34px; height: 34px; font-size: 23px; }
   .metric-card > strong { font-size: 29px; }
   .metric-card > small { font-size: 11px; }
+
+/* Crisp high-contrast hover states (no blur, no dark-theme bleed, static headings) */
+.topbar {
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+}
+
+.arena-body h1,
+.arena-body h2,
+.arena-body h3,
+.arena-body h4,
+.arena-body .page-heading h1,
+.arena-body .hero-copy h1,
+.arena-body h1:hover,
+.arena-body h2:hover,
+.arena-body h3:hover,
+.arena-body h4:hover,
+.arena-body .page-heading:hover h1,
+.arena-body .hero-copy:hover h1 {
+  color: #172033 !important;
+  background: transparent !important;
+  filter: none !important;
+}
+
+.arena-body .top-links > a:not(.btn):hover,
+.arena-body .top-links .link-button:hover {
+  color: #1d4ed8 !important;
+  background: #eff6ff !important;
+  border-radius: 10px;
+}
+
+.arena-body .side-link:hover {
+  color: #1e3a8a !important;
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  filter: none !important;
+}
+
+.arena-body .challenge-row.available:hover,
+.arena-body .challenge-row.in_progress:hover,
+.arena-body .challenge-row:hover {
+  color: #172033 !important;
+  background: #f8fafc !important;
+  border-color: #93c5fd !important;
+  filter: none !important;
+}
+
+.arena-body .challenge-row:hover .challenge-title,
+.arena-body .challenge-row:hover b,
+.arena-body .challenge-row:hover span,
+.arena-body .feature-card:hover h3,
+.arena-body .feature-card:hover p,
+.arena-body .action-card:hover h3,
+.arena-body .action-card:hover p {
+  color: #172033 !important;
+}
+
+.arena-body .challenge-open:hover {
+  color: #1e3a8a !important;
+  background: #eff6ff !important;
+  border-color: #60a5fa !important;
+  filter: none !important;
+}
+
+.arena-body .filter-tabs a:hover,
+.arena-body .admin-tabs a:hover {
+  color: #1e3a8a !important;
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+}
+
+.arena-body .btn-ghost:hover {
+  color: #172033 !important;
+  background: #f1f5f9 !important;
+  border-color: #94a3b8 !important;
+}
+
+.arena-body .btn-primary:hover {
+  color: #ffffff !important;
+  background: #2f49d1 !important;
+  border-color: #2f49d1 !important;
+}
+
+.arena-body a:hover,
+.arena-body button:hover {
+  filter: none !important;
+}
   .dashboard-grid { grid-template-columns: 1fr; }
   .quick-panel { grid-column: auto; }
   .action-grid { grid-template-columns: 1fr; }
