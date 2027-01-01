@@ -1,4 +1,4 @@
-﻿"""Persistent battle room lifecycle for the existing CodeArena MySQL schema."""
+"""Persistent battle room lifecycle for the existing CodeArena MySQL schema."""
 import secrets
 import string
 from database import connection, fetch_one, fetch_all
@@ -149,7 +149,7 @@ def record_battle_submission(user_id, code, room_code, result):
     sweep_overdue()
     with connection(commit=True) as conn:
         cur = conn.cursor(dictionary=True)
-        cur.execute("SELECT m.id,m.problem_id,m.status FROM matches m JOIN match_players mp ON mp.match_id=m.id AND mp.user_id=%s WHERE m.room_code=%s FOR UPDATE", (user_id, room_code.upper()))
+        cur.execute("SELECT m.id,m.match_type,m.problem_id,m.status FROM matches m JOIN match_players mp ON mp.match_id=m.id AND mp.user_id=%s WHERE m.room_code=%s FOR UPDATE", (user_id, room_code.upper()))
         match = cur.fetchone()
         if not match or match["status"].lower() != "active":
             raise PermissionError("This match is not active for you.")
@@ -164,7 +164,7 @@ def record_battle_submission(user_id, code, room_code, result):
         cur.execute("SELECT COUNT(*) AS total,SUM(EXISTS(SELECT 1 FROM submissions s WHERE s.match_id=mp.match_id AND s.user_id=mp.user_id AND s.status='Accepted')) AS done FROM match_players mp WHERE mp.match_id=%s", (match["id"],))
         row = cur.fetchone()
         if row and row["total"] and int(row["done"] or 0) == int(row["total"]):
-            finalize(cur, match["id"], "1v1")
+            finalize(cur, match["id"], match["match_type"])
         return score, completed
 
 

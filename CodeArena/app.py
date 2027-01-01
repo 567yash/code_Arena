@@ -1,7 +1,7 @@
 """CodeArena application entry point."""
 import logging
 import os
-from flask import Flask, render_template, g
+from flask import Flask, render_template, g, request
 from flask_login import LoginManager, current_user
 from flask_wtf.csrf import CSRFProtect
 from config import Config
@@ -42,8 +42,14 @@ def create_app(test_config=None):
 
     @app.before_request
     def _load_current_avatar():
+        """Attach the signed-in user's avatar to `g` for template rendering.
+
+        Skips static asset requests so serving CSS/JS/images never hits MySQL.
+        """
         g.current_avatar_name = None
         g.current_avatar_url = None
+        if request.endpoint == "static":
+            return
         if current_user.is_authenticated:
             g.current_avatar_name = user_avatar(current_user.id)
             g.current_avatar_url = avatar_url(g.current_avatar_name)
@@ -88,7 +94,6 @@ def create_app(test_config=None):
         """Interactively create an administrator; no default credentials are shipped."""
         from getpass import getpass
         from services.auth_service import register_user
-        from werkzeug.security import generate_password_hash
         from database import execute
         name, username, email = (input("Full name: ").strip(), input("Username: ").strip(), input("Email: ").strip())
         password = getpass("Password (12+ chars): ")

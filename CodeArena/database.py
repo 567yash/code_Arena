@@ -1,24 +1,33 @@
 """Small MySQL access layer. Connections are short lived and all values use parameters."""
 from contextlib import contextmanager
+import threading
 from flask import current_app
 import mysql.connector
 from mysql.connector import pooling
 
 _pool = None
+_pool_lock = threading.Lock()
 
 
 def _connection_pool():
+    """Lazily initialize and return the shared MySQL connection pool.
+
+    Uses double-checked locking so concurrent threaded SocketIO requests
+    never race to create duplicate pools with the same pool_name.
+    """
     global _pool
     if _pool is None:
-        c = current_app.config
-        if not c.get("DB_USER"):
-            raise RuntimeError("Database credentials are not configured. Copy .env.example to .env and set DB_USER/DB_PASSWORD.")
-        _pool = pooling.MySQLConnectionPool(
-            pool_name="codearena_pool", pool_size=8, pool_reset_session=True,
-            host=c["DB_HOST"], port=c["DB_PORT"], user=c["DB_USER"],
-            password=c["DB_PASSWORD"], database=c["DB_NAME"], charset="utf8mb4",
-            collation="utf8mb4_0900_ai_ci", autocommit=False,
-        )
+        with _pool_lock:
+            if _pool is None:
+                c = current_app.config
+                if not c.get("DB_USER"):
+                    raise RuntimeError("Database credentials are not configured. Copy .env.example to .env and set DB_USER/DB_PASSWORD.")
+                _pool = pooling.MySQLConnectionPool(
+                    pool_name="codearena_pool", pool_size=8, pool_reset_session=True,
+                    host=c["DB_HOST"], port=c["DB_PORT"], user=c["DB_USER"],
+                    password=c["DB_PASSWORD"], database=c["DB_NAME"], charset="utf8mb4",
+                    collation="utf8mb4_0900_ai_ci", autocommit=False,
+                )
     return _pool
 
 
@@ -47,8 +56,14 @@ def fetch_all(sql, params=()):
 
 
 def fetch_one(sql, params=()):
-    rows = fetch_all(sql, params)
-    return rows[0] if rows else None
+    """Execute a parameterized SELECT query and return only the first row (or None)."""
+    with connection() as conn:
+        cur = conn.cursor(dictionary=True)
+        try:
+            cur.execute(sql, params)
+            return cur.fetchone()
+        finally:
+            cur.close()
 
 
 def execute(sql, params=()):
@@ -66,6 +81,8 @@ def transaction():
 
 
 def reset_pool():
+    """Clear the cached pool reference (thread-safe); used when config changes."""
     global _pool
-    _pool = None
+    with _pool_lock:
+        _pool = None
 

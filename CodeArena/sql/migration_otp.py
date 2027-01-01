@@ -1,8 +1,8 @@
 import sys
 import os
 
-# Set up path to include CodeArena directory
-sys.path.append(os.path.join(os.getcwd(), 'CodeArena'))
+# Set up path to include CodeArena directory regardless of cwd
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Mock app to use config
 from flask import Flask

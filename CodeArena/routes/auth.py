@@ -40,45 +40,53 @@ def register():
         if errors:
             return render_template("auth.html", mode="register", values=data, errors=errors), 400
 
+        # Check duplicate email or username before sending OTP
+        existing = fetch_one(
+            "SELECT id FROM users WHERE LOWER(email)=LOWER(%s) OR LOWER(username)=LOWER(%s) LIMIT 1",
+            (data["email"], data["username"]),
+        )
+        if existing:
+            return render_template(
+                "auth.html",
+                mode="register",
+                values=data,
+                errors={"form": "That email or username is already registered."},
+            ), 400
+
         # OTP Flow
         from utils.otp_utils import generate_otp, create_pending_registration
         from utils.email_utils import send_otp_email
-        import json
 
         otp = generate_otp()
         reg_data = {
             "name": data["full_name"],
             "username": data["username"],
             "email": data["email"],
-            "password": password
+            "password": password,
         }
         create_pending_registration(data["email"], reg_data, otp)
         try:
-
-
-
-
-
-
-
-
-
-
-
             send_otp_email(data["email"], otp)
             return render_template("auth.html", mode="register", values=data, errors={}, otp_required=True)
-        except Exception as e:
-            return render_template("auth.html", mode="register", values=data, errors={"form": "Failed to send email."}), 500
+        except Exception:
+            return render_template(
+                "auth.html",
+                mode="register",
+                values=data,
+                errors={"form": "Unable to send verification email. Please try again."},
+            ), 500
     return render_template("auth.html", mode="register", values={}, errors={})
-
 
 
 @auth_bp.route("/verify-otp", methods=["POST"])
 def verify_otp():
-    email = request.json.get("email")
-    otp = request.json.get("otp")
-    from utils.otp_utils import verify_otp_logic
-    from services.auth_service import register_user
+    payload = request.get_json(silent=True) or {}
+    email = (payload.get("email") or "").strip().lower()
+    otp = str(payload.get("otp") or "").strip()
+    if not email or not otp:
+        return {"status": "error", "message": "Email and verification code are required."}, 400
+
+    from utils.otp_utils import verify_otp_logic, delete_pending_registration
     import json
 
     success, result = verify_otp_logic(email, otp)
@@ -88,9 +96,13 @@ def verify_otp():
     data = json.loads(result)
     try:
         register_user(data["name"], data["username"], data["email"], data["password"])
-        return {"status": "success", "message": "Email verified! Account created."}
-    except Exception as e:
-        return {"status": "error", "message": str(e)}, 500
+        delete_pending_registration(email)
+        return {"status": "success", "message": "Email verified successfully! Account created."}
+    except ValueError as e:
+        delete_pending_registration(email)
+        return {"status": "error", "message": str(e)}, 400
+    except Exception:
+        return {"status": "error", "message": "Unable to complete registration. Please try again."}, 500
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])
